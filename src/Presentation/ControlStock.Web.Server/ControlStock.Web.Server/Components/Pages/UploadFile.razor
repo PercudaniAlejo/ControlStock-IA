@@ -1,0 +1,135 @@
+﻿@page "/"
+@using ControlStock.Web.Server.Models
+@using ControlStock.Web.Server.Components.Shared
+@using System.Text.Json
+@inject IHttpClientFactory HttpClientFactory
+@inject NavigationManager Navigation
+
+<PageTitle>Análisis de Stock</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h3><i class="bi bi-file-earmark-excel"></i> Análisis de Stock con IA</h3>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-6 mx-auto">
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="fileInput" class="form-label fw-bold">
+                            <i class="bi bi-upload"></i> Seleccionar archivo XLSX:
+                        </label>
+                        <InputFile id="fileInput" OnChange="@OnFileSelected" accept=".xlsx" class="form-control" />
+                        <small class="text-muted">Tamaño máximo: 10 MB</small>
+                        @if (selectedFile != null)
+                        {
+                            <div class="mt-2">
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Archivo seleccionado: @selectedFile.Name
+                                </span>
+                            </div>
+                        }
+                    </div>
+
+                    <button type="button" 
+                            class="btn btn-primary w-100" 
+                            @onclick="HandleUpload" 
+                            disabled="@(selectedFile is null || isProcessing)">
+                        @if (isProcessing)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            <span>Analizando...</span>
+                        }
+                        else
+                        {
+                            <i class="bi bi-robot"></i>
+                            <span> Analizar documento</span>
+                        }
+                    </button>
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger mt-3" role="alert">
+                            <i class="bi bi-x-circle"></i> @errorMessage
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (analysisData != null)
+    {
+        <StockAnalysisDashboard Analysis="analysisData" />
+    }
+</div>
+
+@code {
+    private IBrowserFile? selectedFile;
+    private bool isProcessing = false;
+    private string? errorMessage;
+    private StockAnalysisResponse? analysisData;
+    private const long maxFileSize = 10 * 1024 * 1024; // 10 MB
+
+    private void OnFileSelected(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
+        errorMessage = null;
+        analysisData = null;
+    }   
+
+    private async Task HandleUpload()
+    {
+        if (selectedFile is null)
+        {
+            return;
+        }
+
+        isProcessing = true;
+        errorMessage = null;
+        analysisData = null;
+
+        try
+        {
+            // Crear HttpClient con BaseAddress configurado
+            var httpClient = HttpClientFactory.CreateClient();
+            httpClient.BaseAddress = new Uri(Navigation.BaseUri);
+
+            using var content = new MultipartFormDataContent();
+            var fileContent = new StreamContent(selectedFile.OpenReadStream(maxFileSize));
+            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            content.Add(fileContent, "file", selectedFile.Name);
+
+            var response = await httpClient.PostAsync("api/python/process-excel", content);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var jsonResult = await response.Content.ReadAsStringAsync();
+                
+                var options = new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true,
+                    PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+                };
+                
+                analysisData = JsonSerializer.Deserialize<StockAnalysisResponse>(jsonResult, options);
+            }
+            else
+            {
+                errorMessage = $"Error HTTP {response.StatusCode}: {await response.Content.ReadAsStringAsync()}";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+}

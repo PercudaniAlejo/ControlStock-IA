@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Blazor-ApexCharts" Version="6.0.2" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\ControlStock.Core.Application\ControlStock.Core.Application.csproj" />
+    <ProjectReference Include="..\..\..\Infrastructure\ControlStock.Infrastructure.Persistence\ControlStock.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="..\..\..\Infrastructure\ControlStock.Infrastructure.Identity\ControlStock.Infrastructure.Identity.csproj" />
+    <ProjectReference Include="..\..\..\Infrastructure\ControlStock.Infrastructure.Shared\ControlStock.Infrastructure.Shared.csproj" />
+  </ItemGroup>
+
+  <!-- Configurar Python Environment automáticamente al compilar -->
+  <Target Name="SetupPythonEnvironment" BeforeTargets="PreBuildEvent">
+    <Exec Command="cd PythonScripts &amp;&amp; if not exist .venv\Scripts\python.exe (call setup_python.bat)" Condition="'$(OS)' == 'Windows_NT'" ContinueOnError="false" />
+    <Exec Command="cd PythonScripts &amp;&amp; [ ! -f .venv/bin/python ] &amp;&amp; bash setup_python.sh || echo 'Python env already exists'" Condition="'$(OS)' != 'Windows_NT'" ContinueOnError="false" />
+  </Target>
+
+</Project>
