@@ -21,8 +21,8 @@ public class StockAnalysisController : ControllerBase
         _logger = logger;
     }
 
-    [HttpPost("process-excel-csharp")]
-    public async Task<IActionResult> ProcessExcelWithCSharp(IFormFile file)
+    [HttpPost("process-excel")]
+    public async Task<IActionResult> ProcessExcel(IFormFile file)
     {
         if (file == null || file.Length == 0)
         {
@@ -36,11 +36,9 @@ public class StockAnalysisController : ControllerBase
 
         try
         {
-            // Crear carpeta temporal
             var tempFolder = Path.Combine(_environment.ContentRootPath, "TempUploads");
             Directory.CreateDirectory(tempFolder);
 
-            // Guardar archivo temporalmente
             var tempFilePath = Path.Combine(tempFolder, $"{Guid.NewGuid()}_{file.FileName}");
             
             using (var stream = new FileStream(tempFilePath, FileMode.Create))
@@ -48,10 +46,8 @@ public class StockAnalysisController : ControllerBase
                 await file.CopyToAsync(stream);
             }
 
-            // Procesar con C# + Gemini
             var result = await _analysisService.AnalyzeStockAsync(tempFilePath, file.FileName);
 
-            // Eliminar archivo temporal
             if (System.IO.File.Exists(tempFilePath))
             {
                 System.IO.File.Delete(tempFilePath);

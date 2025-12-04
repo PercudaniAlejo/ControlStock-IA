@@ -10,8 +10,8 @@
   <ItemGroup>
     <PackageReference Include="Blazor-ApexCharts" Version="6.0.2" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.0" />
-    <PackageReference Include="Mscc.GenerativeAI" Version="2.1.0" />
-    <PackageReference Include="DocumentFormat.OpenXml" Version="3.2.0" />
+    <PackageReference Include="Mscc.GenerativeAI" Version="2.9.4" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,11 +20,5 @@
     <ProjectReference Include="..\..\..\Infrastructure\ControlStock.Infrastructure.Identity\ControlStock.Infrastructure.Identity.csproj" />
     <ProjectReference Include="..\..\..\Infrastructure\ControlStock.Infrastructure.Shared\ControlStock.Infrastructure.Shared.csproj" />
   </ItemGroup>
-
-  <!-- Configurar Python Environment automáticamente al compilar -->
-  <Target Name="SetupPythonEnvironment" BeforeTargets="PreBuildEvent">
-    <Exec Command="cd PythonScripts &amp;&amp; if not exist .venv\Scripts\python.exe (call setup_python.bat)" Condition="'$(OS)' == 'Windows_NT'" ContinueOnError="false" />
-    <Exec Command="cd PythonScripts &amp;&amp; [ ! -f .venv/bin/python ] &amp;&amp; bash setup_python.sh || echo 'Python env already exists'" Condition="'$(OS)' != 'Windows_NT'" ContinueOnError="false" />
-  </Target>
 
 </Project>

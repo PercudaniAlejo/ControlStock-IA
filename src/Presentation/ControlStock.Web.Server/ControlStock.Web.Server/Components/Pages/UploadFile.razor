@@ -35,19 +35,19 @@
                         }
                     </div>
 
-                    <button type="button" 
-                            class="btn btn-primary w-100" 
-                            @onclick="HandleUpload" 
+                    <button type="button"
+                            class="btn btn-primary w-100"
+                            @onclick="HandleUpload"
                             disabled="@(selectedFile is null || isProcessing)">
                         @if (isProcessing)
                         {
                             <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                            <span>Analizando...</span>
+                            <span>Analizando con IA...</span>
                         }
                         else
                         {
                             <i class="bi bi-robot"></i>
-                            <span> Analizar documento</span>
+                            <span> Analizar con Gemini AI</span>
                         }
                     </button>
 
@@ -80,7 +80,7 @@
         selectedFile = e.File;
         errorMessage = null;
         analysisData = null;
-    }   
+    }
 
     private async Task HandleUpload()
     {
@@ -95,7 +95,6 @@
 
         try
         {
-            // Crear HttpClient con BaseAddress configurado
             var httpClient = HttpClientFactory.CreateClient();
             httpClient.BaseAddress = new Uri(Navigation.BaseUri);
 
@@ -104,21 +103,7 @@
             fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
             content.Add(fileContent, "file", selectedFile.Name);
 
-            // var response = await httpClient.PostAsync("api/python/process-excel", content);
-            // if (response.IsSuccessStatusCode)
-            // {
-            //     var jsonResult = await response.Content.ReadAsStringAsync();
-            //     
-            //     var options = new JsonSerializerOptions
-            //     {
-            //         PropertyNameCaseInsensitive = true,
-            //         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
-            //     };
-            //     
-            //     analysisData = JsonSerializer.Deserialize<StockAnalysisResponse>(jsonResult, options);
-            // }
-
-            var response = await httpClient.PostAsync("api/stockanalysis/process-excel-csharp", content);
+            var response = await httpClient.PostAsync("api/stockanalysis/process-excel", content);
 
             if (response.IsSuccessStatusCode)
             {
