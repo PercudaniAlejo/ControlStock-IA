@@ -1,5 +1,7 @@
 using ControlStock.Web.Server.Components;
 using ControlStock.Web.Server.Configuration;
+using ControlStock.Web.Server.Services;
+using ControlStock.Web.Server.Services.Interfaces;
 using ApexCharts;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +23,10 @@ builder.Services.AddHttpClient();
 
 // Registrar ApexCharts
 builder.Services.AddApexCharts();
+
+// Registrar servicios de análisis
+builder.Services.AddScoped<IExcelReaderService, ExcelReaderService>();
+builder.Services.AddScoped<IGeminiAnalysisService, GeminiAnalysisService>();
 
 var app = builder.Build();
 

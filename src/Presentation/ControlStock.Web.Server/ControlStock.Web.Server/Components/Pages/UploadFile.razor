@@ -104,19 +104,25 @@
             fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
             content.Add(fileContent, "file", selectedFile.Name);
 
-            var response = await httpClient.PostAsync("api/python/process-excel", content);
+            // var response = await httpClient.PostAsync("api/python/process-excel", content);
+            // if (response.IsSuccessStatusCode)
+            // {
+            //     var jsonResult = await response.Content.ReadAsStringAsync();
+            //     
+            //     var options = new JsonSerializerOptions
+            //     {
+            //         PropertyNameCaseInsensitive = true,
+            //         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+            //     };
+            //     
+            //     analysisData = JsonSerializer.Deserialize<StockAnalysisResponse>(jsonResult, options);
+            // }
+
+            var response = await httpClient.PostAsync("api/stockanalysis/process-excel-csharp", content);
 
             if (response.IsSuccessStatusCode)
             {
-                var jsonResult = await response.Content.ReadAsStringAsync();
-                
-                var options = new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true,
-                    PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
-                };
-                
-                analysisData = JsonSerializer.Deserialize<StockAnalysisResponse>(jsonResult, options);
+                analysisData = await response.Content.ReadFromJsonAsync<StockAnalysisResponse>();
             }
             else
             {
